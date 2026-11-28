@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <table class="table table-hover">
+    <tr>
+      <td width="256px"><img src="{{ user.avatar(256) }}"></td>
+      <td>
+        <h1>User: {{ user.username }}</h1>
+        {% if user.about_me %}<p>{{ user.about_me }}</p>{% endif %}
+        {% if user.last_seen %}
+        <p>Last seen on: {{ moment(user.last_seen).format('LLL') }}</p>
+        {% endif %}
+        <p>
+          {{ user.followers_count() }} followers, {{ user.following_count() }} following.
+          &middot; &#9829; {{ user.likes_received_count() }} likes received
+        </p>
+        {% if user == current_user %}
+        <p><a href="{{ url_for('edit_profile') }}">Edit your profile</a></p>
+        {% elif not current_user.is_following(user) %}
+        <p>
+          <form action="{{ url_for('follow', username=user.username) }}" method="post">
+            {{ form.hidden_tag() }}
+            {{ form.submit(value='Follow', class_='btn btn-primary') }}
+          </form>
+        </p>
+        {% else %}
+        <p>
+          <form action="{{ url_for('unfollow', username=user.username) }}" method="post">
+            {{ form.hidden_tag() }}
+            {{ form.submit(value='Unfollow', class_='btn btn-primary') }}
+          </form>
+        </p>
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+      <a class="nav-link{% if tab == 'posts' %} active{% endif %}"
+         href="{{ url_for('user', username=user.username) }}">Posts</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link{% if tab == 'likes' %} active{% endif %}"
+         href="{{ url_for('user_likes', username=user.username) }}">&#9829; Liked</a>
+    </li>
+  </ul>
+
+  {% for post in posts %}
+    {% include '_post.html' %}
+  {% else %}
+    <p class="text-muted">
+      {% if tab == 'likes' %}No liked posts yet.{% else %}No posts yet.{% endif %}
+    </p>
+  {% endfor %}
+  {% include '_pagination.html' %}
+{% endblock %}

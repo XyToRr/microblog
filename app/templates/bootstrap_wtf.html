@@ -1,0 +1,46 @@
+{% macro form_field(field, autofocus) %}
+  {%- if field.type == 'BooleanField' %}
+  <div class="form-check mb-3">
+    {{ field(class_='form-check-input') }}
+    {{ field.label(class_='form-check-label') }}
+  </div>
+  {%- elif field.type == 'SubmitField' %}
+  <div class="mb-3">
+    {{ field(class_='btn btn-primary') }}
+  </div>
+  {%- else %}
+  <div class="mb-3">
+    {{ field.label(class_='form-label') }}
+    {{ field(class_='form-control' + (' is-invalid' if field.errors else ''),
+             autofocus=autofocus) }}
+    {%- for error in field.errors %}
+    <div class="invalid-feedback">{{ error }}</div>
+    {%- endfor %}
+  </div>
+  {%- endif %}
+{% endmacro %}
+
+{% macro quick_form(form, action="", method="post", id="", novalidate=False) %}
+<form
+  {%- if action != None %} action="{{ action }}"{% endif -%}
+  {%- if id %} id="{{ id }}"{% endif -%}
+  {%- if method %} method="{{ method }}"{% endif %}
+  {%- if novalidate %} novalidate{% endif -%}>
+  {{ form.hidden_tag() }}
+  {%- for field, errors in form.errors.items() %}
+    {%- if form[field].widget.input_type == 'hidden' %}
+      {%- for error in errors %}
+      <div class="invalid-feedback">{{ error }}</div>
+      {%- endfor %}
+    {%- endif %}
+  {%- endfor %}
+
+  {% set ns = namespace(first_field=true) %}
+  {%- for field in form %}
+    {% if field.widget.input_type != 'hidden' -%}
+      {{ form_field(field, ns.first_field) }}
+      {% set ns.first_field = false %}
+    {%- endif %}
+  {%- endfor %}
+</form>
+{% endmacro %}

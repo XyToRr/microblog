@@ -1,0 +1,45 @@
+<table class="table table-hover" id="post-{{ post.id }}">
+  <tr>
+    <td width="70px">
+      <a href="{{ url_for('user', username=post.author.username) }}">
+        <img src="{{ post.author.avatar(70) }}" />
+      </a>
+    </td>
+    <td>
+      <a href="{{ url_for('user', username=post.author.username) }}">
+        {{ post.author.username }}
+      </a>
+      said {{ moment(post.timestamp).fromNow() }}:
+      <br>
+      {{ post.body }}
+
+      {% set likes = post.likes_count() %}
+      <div class="d-flex align-items-center gap-2 mt-2">
+        {% if current_user.is_authenticated %}
+          {% if current_user.has_liked(post) %}
+          <form action="{{ url_for('unlike', post_id=post.id, next=request.full_path) }}"
+                method="post" class="d-inline">
+            {{ like_form.hidden_tag() }}
+            <button type="submit" class="like-btn liked" title="Unlike">&#9829;</button>
+          </form>
+          {% else %}
+          <form action="{{ url_for('like', post_id=post.id, next=request.full_path) }}"
+                method="post" class="d-inline">
+            {{ like_form.hidden_tag() }}
+            <button type="submit" class="like-btn" title="Like">&#9825;</button>
+          </form>
+          {% endif %}
+        {% else %}
+          <span class="like-btn">&#9825;</span>
+        {% endif %}
+        {% if likes %}
+        <a href="{{ url_for('post_likes', post_id=post.id) }}" class="small text-decoration-none">
+          {{ likes }} {{ 'like' if likes == 1 else 'likes' }}
+        </a>
+        {% else %}
+        <span class="small text-muted">0 likes</span>
+        {% endif %}
+      </div>
+    </td>
+  </tr>
+</table>
